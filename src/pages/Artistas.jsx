@@ -8,7 +8,9 @@ function Artistas() {
 
   const [artistas, setArtistas] = useState([]);
   const [cargando, setCargando] = useState(true);
+
   const [error, setError] = useState("");
+  const [errores, setErrores] = useState({});
 
   //Variables para guardar lo que el usuario escribe o elige en el formulario
   const [nombre, setNombre] = useState("");
@@ -26,7 +28,13 @@ function Artistas() {
       const res = await api.get("/artistas/");
       setArtistas(res.data);
     } catch (err) {
-      setError("No se pudieron cargar los artistas.");
+      if (!err.response) {
+        setError("Error de red: no se pudo realizar la conexión al servidor");
+      } else if (err.response?.status === 404) {
+        setError("No se encontró la ruta artistas.");
+      } else {
+        setError("No se pudieron cargar los artistas.");
+      }
     } finally {
       setCargando(false);
     }
@@ -39,6 +47,8 @@ function Artistas() {
     setContacto(artista.contacto || "");
     setImagen(null);
     setError("");
+    setErrores({});
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function cancelarEdition() {
@@ -48,24 +58,36 @@ function Artistas() {
     setContacto("");
     setImagen(null);
     setError("");
+    setErrores({});
   }
 
   // envia los datos del formulario para poder crear un artista nuevo
   async function guardarArtista(e) {
     e.preventDefault();
     setError("");
+    setErrores({});
 
+    const nuevosErrores = {};
     if (!nombre.trim()) {
-      setError("El nombre no puede estar vacio");
+      nuevosErrores.nombre = ["El nombre no puede estar vacío."];
+    }
+    if (contacto.trim()) {
+      const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contacto.trim());
+      if (!emailValido) {
+        nuevosErrores.contacto = [
+          "Introduzca una dirección de correo electrónico válido.",
+        ];
+      }
+    }
+    if (Object.keys(nuevosErrores).length > 0) {
+      setErrores(nuevosErrores);
       return;
     }
-    // Junta todos los datos del formulario en un solo envío (necesario para subir fotos)
     const formData = new FormData();
     formData.append("nombre", nombre.trim());
     formData.append("biografia", biografia.trim());
     formData.append("contacto", contacto.trim());
     if (imagen) {
-      // Si eligieron una foto, también la incluimos en el envío
       formData.append("imagen", imagen);
     }
 
@@ -75,17 +97,27 @@ function Artistas() {
       } else {
         await api.post("/artistas/", formData);
       }
-
       cancelarEdition();
       await cargarArtistas();
     } catch (err) {
-      setError("No se pudo guardar el artista. revisa los datos.");
+      const status = err.response?.status;
+      const data = err.response?.data;
+
+      if (!err.response) {
+        setError("Error de red: revisa tu conexión a internet.");
+      } else if (status === 400 && data && typeof data === "object") {
+        setErrores(data);
+      } else if (status === 404) {
+        setError("El artista que intentas editar ya no existe.");
+      } else {
+        setError("No se pudo guardar el artista. Intenta nuevamente.");
+      }
     }
   }
 
   async function eliminarArtista(artista) {
     const confirmar = window.confirm(
-      `¿Seguro que quieres eliminar a "${artista.nombre}"?`,
+      `¿Seguro que quieres eliminar a "${artista.nombre}"? También se eliminarán todas sus obras y comentarios`,
     );
     if (!confirmar) return;
 
@@ -98,7 +130,13 @@ function Artistas() {
       }
       setArtistas(artistas.filter((item) => item.id !== artista.id));
     } catch (err) {
-      setError("No se pudo eliminar el artista.");
+      if (!err.response) {
+        setError("Error de red: no se pudo conectar al servidor.");
+      } else if (err.response?.status === 404) {
+        setError("El artista ya no existe.");
+      } else {
+        setError("No se pudo eliminar el artista.");
+      }
     }
   }
 
@@ -124,6 +162,7 @@ function Artistas() {
         setImagen={setImagen}
         guardarArtista={guardarArtista}
         cancelarEdition={cancelarEdition}
+        errores={errores}
       />
 
       <hr />
@@ -139,7 +178,7 @@ function Artistas() {
                 <img src={artista.imagen} alt={artista.nombre} width="120" />
               )}
               <p>Biografia: {artista.biografia || "sin biografia"}</p>
-              <p>Contacto: {artista.contacto || "sin contacto"}</p>
+              <p>Contacto: {artista.contacto || "Sin contacto"}</p>
               <Link to={`/artistas/${artista.id}`}> Ver perfil y obras </Link>
               <button type="button" onClick={() => iniciarEdicion(artista)}>
                 Editar
