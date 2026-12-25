@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Await, Link } from "react-router-dom";
 import api from "../api";
 
 function Artistas() {
-  //Variables que react vigila para actualizar la pantalla 
+  //Variables que react vigila para actualizar la pantalla
 
   const [artistas, setArtistas] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -14,6 +14,8 @@ function Artistas() {
   const [biografia, setBiografia] = useState("");
   const [contacto, setContacto] = useState("");
   const [imagen, setImagen] = useState(null);
+
+  const [editandoId, setEditantoId] = useState(null);
 
   // va al servidor y trae la lista artistas
   async function cargarArtistas() {
@@ -28,8 +30,27 @@ function Artistas() {
       setCargando(false);
     }
   }
+
+  function iniciarEdicion(artista) {
+    setEditantoId(artista.id);
+    setNombre(artista.nombre || "");
+    setBiografia(artista.biografia || "");
+    setContacto(artista.contacto || "");
+    setImagen(null);
+    setError("");
+  }
+
+  function cancelarEdition() {
+    setEditantoId(null);
+    setNombre("");
+    setBiografia("");
+    setContacto("");
+    setImagen(null);
+    setError("");
+  }
+
   // envia los datos del formulario para poder crear un artista nuevo
-  async function crearArtistas(e) {
+  async function guardarArtista(e) {
     e.preventDefault();
     setError("");
 
@@ -46,18 +67,18 @@ function Artistas() {
       // Si eligieron una foto, también la incluimos en el envío
       formData.append("imagen", imagen);
     }
+
     try {
-      // Manda todos los datos al servidor para guardar al nuevo artista
-      await api.post("/artistas/", formData);
+      if (editandoId) {
+        await api.patch(`/artistas/${editandoId}/`, formData);
+      } else {
+        await api.post("/artistas/", formData);
+      }
 
-      setNombre("");
-      setBiografia("");
-      setContacto("");
-      setImagen(null);
-
+      cancelarEdition();
       await cargarArtistas();
     } catch (err) {
-      setError("No se realizó la creación del artista. Revisa los datos.");
+      setError("No se pudo guardar el artista. revisa los datos.");
     }
   }
 
@@ -72,8 +93,8 @@ function Artistas() {
       <h1>Artistas</h1>
       {error && <p style={{ color: "red" }}>{error}</p>}
       {/*Formulario para crear artistas*/}
-      <form onSubmit={crearArtistas}>
-        <h2>Nuevo artista</h2>
+      <form onSubmit={guardarArtista}>
+        <h2>{editandoId ? "Editando artista" : "Nuevo artista"}</h2>
 
         <div>
           <label>Nombre</label>
@@ -99,7 +120,10 @@ function Artistas() {
           />
         </div>
         <div>
-          <label>imagen</label>
+          <label>
+            imagen{" "}
+            {editandoId && "(opcional, deja vacio para mantener la actual)"}
+          </label>
           <input
             type="file"
             accept="image/*"
@@ -107,7 +131,14 @@ function Artistas() {
           />
         </div>
 
-        <button type="submit">Crear artista</button>
+        <button type="submit">
+          {editandoId ? "Guardar cambios" : "Crear artista"}
+        </button>
+        {editandoId && (
+          <button type="button" onClick={cancelarEdition}>
+            cancelar
+          </button>
+        )}
       </form>
 
       <hr />
@@ -125,6 +156,9 @@ function Artistas() {
               <p>Biografia: {artista.biografia || "sin biografia"}</p>
               <p>Contacto: {artista.contacto || "sin contacto"}</p>
               <Link to={`/artistas/${artista.id}`}> Ver perfil y obras </Link>
+              <button type="button" onClick={() => iniciarEdicion(artista)}>
+                Editar
+              </button>
             </li>
           ))}
         </ul>
