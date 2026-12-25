@@ -96,7 +96,15 @@ export default function Galeria() {
 
   return (
     <section className="container py-4">
-      <h1 className="mb-4">Galería de obras</h1>
+
+      <div className="d-flex justify-content-between align-items-center mb-4"> {/* Nuevo boton para agregar obras */}
+        <h1 className="mb-0">Galería de obras</h1>
+        <Link to="/obras/nueva" className="btn btn-primary">
+          Nueva obra
+        </Link>
+      </div>
+
+
       <div className="row g-2 mb-4">
         <div className="col-12 col-sm-5">
           <select
@@ -113,7 +121,7 @@ export default function Galeria() {
             ))}
           </select>
         </div>
-        
+
         <div className="col-12 col-sm-5">
           <select
             className="form-select"
