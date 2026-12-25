@@ -4,6 +4,7 @@ import DetalleObra from './pages/DetalleObra';
 import Artistas from './pages/Artistas';
 import PerfilArtista from './pages/PerfilArtista';
 import Exposiciones from './pages/Exposiciones';
+import NuevaObra from './pages/NuevaObra';
 
 export default function App() {
   return (
@@ -11,6 +12,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Galeria />} />
         <Route path="/obras/:id" element={<DetalleObra />} />
+        <Route path="/obras/nueva" element={<NuevaObra />} />
         <Route path="/artistas" element={<Artistas />} />
         <Route path="/artistas/:id" element={<PerfilArtista />} />
         <Route path="/exposiciones" element={<Exposiciones />} />
