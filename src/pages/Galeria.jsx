@@ -26,8 +26,37 @@ function obtenerMensajeError(error) {
 
 export default function Galeria() {
   const [obras, setObras] = useState([]);
+  const [artistas, setArtistas] = useState([]);
+  const [categorias, setCategorias] = useState([]);
+  const [artistaId, setArtistaId] = useState('');
+  const [categoriaId, setCategoriaId] = useState('');
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    let activa = true;
+
+    async function cargarCatalogos() {
+      try {
+        const [resArtistas, resCategorias] = await Promise.all([
+          api.get('/artistas/'),
+          api.get('/categorias/'),
+        ]);
+
+        if (!activa) return;
+        setArtistas(Array.isArray(resArtistas.data) ? resArtistas.data : []);
+        setCategorias(Array.isArray(resCategorias.data) ? resCategorias.data : []);
+      } catch {
+        // Si falla un catálogo, la galería igual puede intentar cargar.
+      }
+    }
+
+    cargarCatalogos();
+
+    return () => {
+      activa = false;
+    };
+  }, []);
 
   useEffect(() => {
     let activa = true;
@@ -37,7 +66,11 @@ export default function Galeria() {
       setError('');
 
       try {
-        const { data } = await api.get('/obras/');
+        const params = {};
+        if (artistaId) params.artista = artistaId;
+        if (categoriaId) params.categoria = categoriaId;
+
+        const { data } = await api.get('/obras/', { params });
         if (activa) {
           setObras(Array.isArray(data) ? data : []);
         }
@@ -57,11 +90,58 @@ export default function Galeria() {
     return () => {
       activa = false;
     };
-  }, []);
+  }, [artistaId, categoriaId]);
 
   return (
     <section className="container py-4">
       <h1 className="mb-4">Galería de obras</h1>
+
+      <div className="row g-2 mb-4">
+        <div className="col-12 col-sm-5">
+          <select
+            className="form-select"
+            value={artistaId}
+            onChange={(e) => setArtistaId(e.target.value)}
+            aria-label="Filtrar por artista"
+          >
+            <option value="">Todos los artistas</option>
+            {artistas.map((artista) => (
+              <option key={artista.id} value={artista.id}>
+                {artista.nombre}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="col-12 col-sm-5">
+          <select
+            className="form-select"
+            value={categoriaId}
+            onChange={(e) => setCategoriaId(e.target.value)}
+            aria-label="Filtrar por categoría"
+          >
+            <option value="">Todas las categorías</option>
+            {categorias.map((categoria) => (
+              <option key={categoria.id} value={categoria.id}>
+                {categoria.nombre}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="col-12 col-sm-2 d-grid">
+          <button
+            type="button"
+            className="btn btn-outline-secondary"
+            onClick={() => {
+              setArtistaId('');
+              setCategoriaId('');
+            }}
+          >
+            Limpiar
+          </button>
+        </div>
+      </div>
 
       {cargando && <p className="text-muted">Cargando obras...</p>}
 
@@ -72,7 +152,7 @@ export default function Galeria() {
       )}
 
       {!cargando && !error && obras.length === 0 && (
-        <p className="text-muted">No hay obras registradas todavía.</p>
+        <p className="text-muted">No hay obras con esos filtros.</p>
       )}
 
       {!cargando && !error && obras.length > 0 && (
