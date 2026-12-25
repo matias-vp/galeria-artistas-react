@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../api";
+import ArtistaForm from "./ArtistaForm";
 
 function Artistas() {
   //Variables que react vigila para actualizar la pantalla
@@ -112,53 +113,18 @@ function Artistas() {
       <h1>Artistas</h1>
       {error && <p style={{ color: "red" }}>{error}</p>}
       {/*Formulario para crear artistas*/}
-      <form onSubmit={guardarArtista}>
-        <h2>{editandoId ? "Editando artista" : "Nuevo artista"}</h2>
-
-        <div>
-          <label>Nombre</label>
-          <input
-            type="text"
-            value={nombre}
-            onChange={(e) => setNombre(e.target.value)}
-          />
-        </div>
-        <div>
-          <label>Biografia</label>
-          <textarea
-            value={biografia}
-            onChange={(e) => setBiografia(e.target.value)}
-          ></textarea>
-        </div>
-        <div>
-          <label>Contacto</label>
-          <input
-            type="text"
-            value={contacto}
-            onChange={(e) => setContacto(e.target.value)}
-          />
-        </div>
-        <div>
-          <label>
-            imagen{" "}
-            {editandoId && "(opcional, deja vacio para mantener la actual)"}
-          </label>
-          <input
-            type="file"
-            accept="image/*"
-            onChange={(e) => setImagen(e.target.files[0])}
-          />
-        </div>
-
-        <button type="submit">
-          {editandoId ? "Guardar cambios" : "Crear artista"}
-        </button>
-        {editandoId && (
-          <button type="button" onClick={cancelarEdition}>
-            cancelar
-          </button>
-        )}
-      </form>
+      <ArtistaForm
+        editandoId={editandoId}
+        nombre={nombre}
+        setNombre={setNombre}
+        biografia={biografia}
+        setBiografia={setBiografia}
+        contacto={contacto}
+        setContacto={setContacto}
+        setImagen={setImagen}
+        guardarArtista={guardarArtista}
+        cancelarEdition={cancelarEdition}
+      />
 
       <hr />
 
