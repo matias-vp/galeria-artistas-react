@@ -5,6 +5,7 @@ import Artistas from './pages/Artistas';
 import PerfilArtista from './pages/PerfilArtista';
 import Exposiciones from './pages/Exposiciones';
 
+
 export default function App() {
   return (
     <BrowserRouter>
