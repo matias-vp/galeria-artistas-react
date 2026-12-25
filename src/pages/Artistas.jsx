@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Await, Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 import api from "../api";
 
 function Artistas() {
@@ -82,6 +82,25 @@ function Artistas() {
     }
   }
 
+  async function eliminarArtista(artista) {
+    const confirmar = window.confirm(
+      `¿Seguro que quieres eliminar a "${artista.nombre}"?`,
+    );
+    if (!confirmar) return;
+
+    try {
+      setError("");
+      await api.delete(`/artistas/${artista.id}/`);
+
+      if (editandoId === artista.id) {
+        cancelarEdition();
+      }
+      setArtistas(artistas.filter((item) => item.id !== artista.id));
+    } catch (err) {
+      setError("No se pudo eliminar el artista.");
+    }
+  }
+
   useEffect(() => {
     cargarArtistas();
   }, []);
@@ -158,6 +177,10 @@ function Artistas() {
               <Link to={`/artistas/${artista.id}`}> Ver perfil y obras </Link>
               <button type="button" onClick={() => iniciarEdicion(artista)}>
                 Editar
+              </button>
+              <button type="button" onClick={() => eliminarArtista(artista)}>
+                {" "}
+                Eliminar
               </button>
             </li>
           ))}
