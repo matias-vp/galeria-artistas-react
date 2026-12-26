@@ -52,30 +52,35 @@ function Categorias() {
     }
   }
   return (
-    <div>
-      <h1>Categorias</h1>
+    <div className="container py-4" style={{ maxWidth: "720px" }}>
+      <h1 className="h3 fw-semibold mb-4">Categorias</h1>
 
-      <form onSubmit={crearCategoria}>
+      <form onSubmit={crearCategoria} className="d-flex gap-2 mb-3">
         <input
           type="text"
+          className="form-control"
           placeholder="Nombre de la categoria"
           value={nombre}
           onChange={(e) => setNombre(e.target.value)}
         />
-        <button type="submit">Crear</button>
+        <button type="submit" className="btn btn-dark px-4">
+          Crear
+        </button>
       </form>
-      {error && <p style={{ color: "red" }}>{error}</p>}
-      {mensaje && <p style={{ color: "green" }}>{mensaje}</p>}
+      {error && <div className="alert alert-danger py-2">{error}</div>}
+      {mensaje && <div className="alert alert-success py-2">{mensaje}</div>}
 
-      <hr />
+      <hr className="my-4" />
 
-      <h2>Lista de categorias</h2>
+      <h2 className="h5 fw-semibold mb-3">Lista de categorias</h2>
       {cargando ? (
-        <p>Cargando...</p>
+        <p className="text-muted">Cargando...</p>
       ) : (
-        <ul>
+        <ul className="list-group">
           {categorias.map((cat) => (
-            <li key={cat.id}>{cat.nombre}</li>
+            <li key={cat.id} className="list-group-item">
+              {cat.nombre}
+            </li>
           ))}
         </ul>
       )}
