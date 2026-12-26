@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import api from "../api";
+import FormComentario from "../components/FormComentario";
 
 function obtenerMensajeError(error) {
   const status = error.response?.status;
@@ -81,6 +82,11 @@ export default function DetalleObra() {
       }
       setEliminando(false);
     }
+  }
+
+  async function recargarObra() {
+    const { data } = await api.get(`/obras/${id}/`);
+    setObra(data);
   }
 
   if (cargando) {
@@ -173,6 +179,8 @@ export default function DetalleObra() {
           ))}
         </ul>
       )}
+
+      <FormComentario obraId={id} onComentado={recargarObra} />
     </section>
   );
 }
