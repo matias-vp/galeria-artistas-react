@@ -4,15 +4,12 @@ import api from "../api";
 import ArtistaForm from "./ArtistaForm";
 
 function Artistas() {
-  //Variables que react vigila para actualizar la pantalla
-
   const [artistas, setArtistas] = useState([]);
   const [cargando, setCargando] = useState(true);
 
   const [error, setError] = useState("");
   const [errores, setErrores] = useState({});
 
-  //Variables para guardar lo que el usuario escribe o elige en el formulario
   const [nombre, setNombre] = useState("");
   const [biografia, setBiografia] = useState("");
   const [contacto, setContacto] = useState("");
@@ -20,7 +17,6 @@ function Artistas() {
 
   const [editandoId, setEditantoId] = useState(null);
 
-  // va al servidor y trae la lista artistas
   async function cargarArtistas() {
     try {
       setCargando(true);
@@ -61,7 +57,6 @@ function Artistas() {
     setErrores({});
   }
 
-  // envia los datos del formulario para poder crear un artista nuevo
   async function guardarArtista(e) {
     e.preventDefault();
     setError("");
@@ -144,13 +139,14 @@ function Artistas() {
     cargarArtistas();
   }, []);
 
-  if (cargando) return <p>Cargando artistas ..</p>;
+  if (cargando)
+    return <p className="container py-4 text-muted">Cargando artistas...</p>;
 
   return (
-    <div>
-      <h1>Artistas</h1>
-      {error && <p style={{ color: "red" }}>{error}</p>}
-      {/*Formulario para crear artistas*/}
+    <div className="container py-4" style={{ maxWidth: "860px" }}>
+      <h1 className="h3 fw-semibold mb-4">Artistas</h1>
+      {error && <div className="alert alert-danger py-2">{error}</div>}
+
       <ArtistaForm
         editandoId={editandoId}
         nombre={nombre}
@@ -165,33 +161,63 @@ function Artistas() {
         errores={errores}
       />
 
-      <hr />
-
       {artistas.length === 0 ? (
-        <p>No hay artistas registrados.</p>
+        <p className="text-muted">No hay artistas registrados.</p>
       ) : (
-        <ul>
+        <div className="row g-3">
           {artistas.map((artista) => (
-            <li key={artista.id}>
-              <h3>{artista.nombre}</h3>
-              {artista.imagen && (
-                <img src={artista.imagen} alt={artista.nombre} width="120" />
-              )}
-              <p>Biografia: {artista.biografia || "sin biografia"}</p>
-              <p>Contacto: {artista.contacto || "Sin contacto"}</p>
-              <Link to={`/artistas/${artista.id}`}> Ver perfil y obras </Link>
-              <button type="button" onClick={() => iniciarEdicion(artista)}>
-                Editar
-              </button>
-              <button type="button" onClick={() => eliminarArtista(artista)}>
-                {" "}
-                Eliminar
-              </button>
-            </li>
+            <div key={artista.id} className="col-12 col-md-6">
+              <div className="card border-0 shadow-sm h-100">
+                <div className="card-body d-flex flex-column">
+                  <div className="d-flex gap-3 mb-3">
+                    {artista.imagen && (
+                      <img
+                        src={artista.imagen}
+                        alt={artista.nombre}
+                        className="rounded object-fit-cover"
+                        style={{ width: "80px", height: "80px" }}
+                      />
+                    )}
+                    <div>
+                      <h3 className="h6 fw-semibold mb-1">{artista.nombre}</h3>
+                      <p className="small text-muted mb-1">
+                        {artista.contacto || "Sin contacto"}
+                      </p>
+                      <p className="small mb-0">
+                        {artista.biografia || "Sin biografía"}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="d-flex gap-2 mt-auto">
+                    <Link
+                      to={`/artistas/${artista.id}`}
+                      className="btn btn-outline-dark btn-sm"
+                    >
+                      Ver perfil
+                    </Link>
+                    <button
+                      type="button"
+                      className="btn btn-outline-secondary btn-sm"
+                      onClick={() => iniciarEdicion(artista)}
+                    >
+                      Editar
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-outline-danger btn-sm ms-auto"
+                      onClick={() => eliminarArtista(artista)}
+                    >
+                      Eliminar
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
           ))}
-        </ul>
+        </div>
       )}
     </div>
   );
 }
+
 export default Artistas;
