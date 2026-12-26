@@ -30,6 +30,7 @@ export default function DetalleObra() {
   const navigate = useNavigate();
   const [eliminando, setEliminando] = useState(false);
   const [errorEliminar, setErrorEliminar] = useState("");
+  const [errorComentario, setErrorComentario] = useState("");
 
   useEffect(() => {
     let activa = true;
@@ -87,6 +88,31 @@ export default function DetalleObra() {
   async function recargarObra() {
     const { data } = await api.get(`/obras/${id}/`);
     setObra(data);
+  }
+
+  async function eliminarComentario(comentarioId) {
+    if (!window.confirm("¿Eliminar este comentario?")) return;
+    setErrorComentario("");
+
+    try {
+      await api.delete(`/comentarios/${comentarioId}/`);
+      setObra((actual) => ({
+        ...actual,
+        comentarios: actual.comentarios.filter((c) => c.id !== comentarioId),
+      }));
+    } catch (err) {
+      const status = err.response?.status;
+
+      if (!err.response) {
+        setErrorComentario("No se pudo conectar con el servidor.");
+      } else if (status === 404) {
+        setErrorComentario("El comentario ya no existe. Recarga la página.");
+      } else {
+        setErrorComentario(
+          err.response.data?.detail ?? `Error ${status} al eliminar.`,
+        );
+      }
+    }
   }
 
   if (cargando) {
@@ -164,6 +190,12 @@ export default function DetalleObra() {
 
       <h2 className="h4 mt-4">Comentarios</h2>
 
+      {errorComentario && (
+        <div role="alert" className="alert alert-danger">
+          {errorComentario}
+        </div>
+      )}
+
       {comentarios.length === 0 ? (
         <p className="text-muted">Esta obra todavía no tiene comentarios.</p>
       ) : (
@@ -175,6 +207,13 @@ export default function DetalleObra() {
               <small className="text-muted">
                 {new Date(comentario.fecha).toLocaleDateString("es-CL")}
               </small>
+              <button
+                type="button"
+                className="btn btn-sm btn-outline-danger d-block mt-2"
+                onClick={() => eliminarComentario(comentario.id)}
+              >
+                Eliminar
+              </button>
             </li>
           ))}
         </ul>
