@@ -32,6 +32,7 @@ export default function Galeria() {
   const [categoriaId, setCategoriaId] = useState("");
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
+  const [errorFiltros, setErrorFiltros] = useState("");
 
   useEffect(() => {
     let activa = true;
@@ -48,8 +49,14 @@ export default function Galeria() {
         setCategorias(
           Array.isArray(resCategorias.data) ? resCategorias.data : [],
         );
-      } catch {
-        // Si falla un catálogo, la galería igual puede intentar cargar.
+      } catch (err) {
+        if (!activa) return;
+        const status = err.response?.status;
+        setErrorFiltros(
+          status
+            ? `Error ${status} al cargar los filtros.`
+            : "No se pudieron cargar los filtros. Revisa tu conexión.",
+        );
       }
     }
 
@@ -149,6 +156,12 @@ export default function Galeria() {
           </button>
         </div>
       </div>
+
+      {errorFiltros && (
+        <div role="alert" className="alert alert-warning">
+          {errorFiltros}
+        </div>
+      )}
 
       {cargando && <p className="text-muted">Cargando obras...</p>}
 
