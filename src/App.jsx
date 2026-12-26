@@ -18,13 +18,13 @@ export default function App() {
         >
           Galería
         </Link>
-        <Link to="/artistas" className="text-white-50 text-decoration-none">
+        <Link to="/artistas" className="text-white text-decoration-none">
           Artistas
         </Link>
-        <Link to="/exposiciones" className="text-white-50 text-decoration-none">
+        <Link to="/exposiciones" className="text-white text-decoration-none">
           Exposiciones
         </Link>
-        <Link to="/categorias" className="text-white-50 text-decoration-none">
+        <Link to="/categorias" className="text-white text-decoration-none">
           Categorías
         </Link>
       </nav>
