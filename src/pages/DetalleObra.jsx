@@ -108,6 +108,9 @@ export default function DetalleObra() {
             {obra.categoria?.nombre ?? "Sin categoría"}
           </p>
           <p>{obra.descripcion || "Sin descripción."}</p>
+          <Link to={`/obras/${id}/editar`} className="btn btn-primary">
+            Editar obra
+          </Link>
         </div>
       </div>
 
