@@ -33,7 +33,10 @@ function Exposiciones() {
   }
 
   useEffect(() => {
-    cargarDatos();
+    async function init() {
+      await cargarDatos();
+    }
+    init();
   }, []);
 
   function toggleObras(id) {
@@ -161,7 +164,10 @@ function Exposiciones() {
                         checked={obrasSeleccionadas.includes(obra.id)}
                         onChange={() => toggleObras(obra.id)}
                       />
-                      <label className="form-check-label" htmlFor={`obra-${obra.id}`}>
+                      <label
+                        className="form-check-label"
+                        htmlFor={`obra-${obra.id}`}
+                      >
                         {obra.titulo}
                       </label>
                     </div>

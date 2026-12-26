@@ -24,7 +24,10 @@ function Categorias() {
     }
   }
   useEffect(() => {
-    cargarCategoria();
+    async function init() {
+      await cargarCategoria();
+    }
+    init();
   }, []);
 
   async function crearCategoria(e) {

@@ -136,7 +136,10 @@ function Artistas() {
   }
 
   useEffect(() => {
-    cargarArtistas();
+    async function init() {
+      await cargarArtistas();
+    }
+    init();
   }, []);
 
   if (cargando)
