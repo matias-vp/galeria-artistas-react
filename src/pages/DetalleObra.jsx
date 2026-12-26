@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import api from "../api";
 
 function obtenerMensajeError(error) {
@@ -26,6 +26,9 @@ export default function DetalleObra() {
   const [obra, setObra] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
+  const navigate = useNavigate();
+  const [eliminando, setEliminando] = useState(false);
+  const [errorEliminar, setErrorEliminar] = useState("");
 
   useEffect(() => {
     let activa = true;
@@ -48,12 +51,37 @@ export default function DetalleObra() {
       }
     }
 
-    cargarObra();
+    void cargarObra();
 
     return () => {
       activa = false;
     };
   }, [id]);
+
+  async function eliminarObra() {
+    if (!window.confirm("¿Eliminar esta obra y sus comentarios?")) return;
+
+    setEliminando(true);
+    setErrorEliminar("");
+
+    try {
+      await api.delete(`/obras/${id}/`);
+      await navigate("/");
+    } catch (err) {
+      const status = err.response?.status;
+
+      if (!err.response) {
+        setErrorEliminar("No se pudo conectar con el servidor.");
+      } else if (status === 404) {
+        setErrorEliminar("La obra ya no existe.");
+      } else {
+        setErrorEliminar(
+          err.response.data?.detail ?? `Error ${status} al eliminar la obra.`,
+        );
+      }
+      setEliminando(false);
+    }
+  }
 
   if (cargando) {
     return <p className="container py-4 text-muted">Cargando obra...</p>;
@@ -111,6 +139,20 @@ export default function DetalleObra() {
           <Link to={`/obras/${id}/editar`} className="btn btn-primary">
             Editar obra
           </Link>
+          <button
+            type="button"
+            className="btn btn-danger ms-2"
+            onClick={eliminarObra}
+            disabled={eliminando}
+          >
+            {eliminando ? "Eliminando..." : "Eliminar obra"}
+          </button>
+
+          {errorEliminar && (
+            <div role="alert" className="alert alert-danger mt-3">
+              {errorEliminar}
+            </div>
+          )}
         </div>
       </div>
 
